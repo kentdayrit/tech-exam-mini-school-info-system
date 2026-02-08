@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:15
+    container_name: sis_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: sis_db
+      POSTGRES_USER: sis_user
+      POSTGRES_PASSWORD: sis_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sis_user -d sis_db"]
+      interval: 3s
+      timeout: 5s
+      retries: 5
+
+  app:
+    image: node:20
+    container_name: sis_app
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: >
+      sh -c "
+        npm install &&
+        npx prisma generate &&
+        npx prisma migrate deploy &&
+        npx prisma db seed &&
+        npm run dev -- -H 0.0.0.0
+      "
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://sis_user:sis_password@db:5432/sis_db
+      JWT_SECRET: super-secret
+
+volumes:
+  pgdata:

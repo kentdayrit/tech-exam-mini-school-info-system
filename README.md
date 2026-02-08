@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# School Information System
+
+A mini School Information System with authentication and an admin dashboard to manage students, courses, subjects, enrollments/reservations, and grading.
+
+## Tech Stack
+
+- **Frontend**: Next.js (React), Tailwind CSS
+- **Backend**: Next.js API Routes (Route Handlers)
+- **Database**: PostgreSQL with Prisma ORM
+- **Auth**: JWT (session stored in httpOnly cookie)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 20+
+- PostgreSQL (or use Docker)
+
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/DB_NAME"
+JWT_SECRET="your-secret-key"
+```
+
+- **Running on host**: Use `postgresql://sis_user:sis_password@localhost:5432/sis_db`
+- **Running in Docker**: The `app` service gets `postgresql://sis_user:sis_password@db:5432/sis_db` automatically
+
+### 3. Database Setup
+
+Start PostgreSQL (e.g. with Docker):
+
+```bash
+docker compose up -d db
+```
+
+Run migrations:
+
+```bash
+npx prisma migrate dev --name init
+```
+
+### 4. Seed Data
+
+```bash
+npm run db:seed
+# or
+npx prisma db seed
+```
+
+**Seed credentials:**
+- **Email:** `admin@school.local`
+- **Password:** `changeme`
+
+### 5. Run the App
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Sign in with the seed credentials.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Auth**: Login, logout, protected routes
+- **Students**: CRUD, search, filter by course, inline edit, bulk delete
+- **Courses**: CRUD, search, inline edit, bulk delete
+- **Subjects**: CRUD, filter by course, inline edit, bulk delete
+- **Reservations**: Reserve subjects for students, cancel reservations
+- **Grades**: Add/update grades (prelim, midterm, finals, final grade)
 
-## Learn More
+## API Routes
 
-To learn more about Next.js, take a look at the following resources:
+| Method | Route | Description |
+|--------|-------|-------------|
+| POST | `/api/auth/login` | Login |
+| POST | `/api/auth/logout` | Logout |
+| GET | `/api/auth/me` | Current user |
+| GET/POST | `/api/students` | List/create students |
+| GET/PATCH/DELETE | `/api/students/:id` | Student CRUD |
+| POST | `/api/students/:id/reservations` | Reserve subject |
+| DELETE | `/api/students/:id/reservations/:rid` | Cancel reservation |
+| GET/POST | `/api/courses` | List/create courses |
+| GET/PATCH/DELETE | `/api/courses/:id` | Course CRUD |
+| GET/POST | `/api/subjects` | List/create subjects |
+| GET/PATCH/DELETE | `/api/subjects/:id` | Subject CRUD |
+| GET | `/api/grades` | List grades (filter by courseId, subjectId, studentId) |
+| POST | `/api/grades` | Create/upsert grade |
+| PATCH | `/api/grades/:id` | Update grade |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Docker
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+docker compose up
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This starts PostgreSQL and the Next.js app. The app runs at http://localhost:3000.
